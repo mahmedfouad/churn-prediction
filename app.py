@@ -606,7 +606,7 @@ if st.session_state["main_nav"] == "Predict":
 # ACT DASHBOARD VIEWING AREA
 # ==============================================================================
 elif st.session_state["main_nav"] == "Act":
-    st.header("⚡ Act — Churn Analytics Dashboard")
+    st.header("⚡ Act — Measure impact on the business and explore proactive ways to reduce the damage")
 
     has_batch = st.session_state["batch_results"] is not None
     has_sched = st.session_state["scheduled_results"] is not None
@@ -654,7 +654,7 @@ elif st.session_state["main_nav"] == "Act":
         )
     with kpi_col2:
         st.metric(
-            label="**Predicted Revenue Loss**",
+            label="**Monthly Predicted Revenue Loss**",
             value=f"{predicted_revenue_loss:,.0f} USD",
             help="Sum of monthly_fee for all predicted 'Churning' customers.",
         )
