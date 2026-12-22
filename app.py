@@ -548,7 +548,7 @@ if st.session_state["main_nav"] == "Predict":
     # SUB-BUTTON (3): SCHEDULED PREDICTION
     # --------------------------------------------------------------------------
     elif mode == "Scheduled Prediction":
-        st.header("Scheduled Google Drive File Prediction")
+        st.header("Scheduled File Prediction")
         st.caption(
             "Fetches the latest customer file synced from your Google Drive via the scheduled pipeline and runs live predictions."
         )
@@ -655,7 +655,7 @@ elif st.session_state["main_nav"] == "Act":
     with kpi_col2:
         st.metric(
             label="Predicted Revenue Loss",
-            value=f"{predicted_revenue_loss:,.2f} USD",
+            value=f"{predicted_revenue_loss:,.1f} USD",
             help="Sum of monthly_fee for all predicted 'Churning' customers.",
         )
 
@@ -692,7 +692,7 @@ elif st.session_state["main_nav"] == "Act":
         st.plotly_chart(fig_imp, use_container_width=True)
 
     with chart_col2:
-        st.subheader("Top Churning Segment (Mode % per Attribute)")
+        st.subheader("Highest Churning Segments")
         if churning_df.empty:
             st.success("0 customers predicted as Churning in the selected dataset!")
         else:
