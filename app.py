@@ -649,13 +649,13 @@ elif st.session_state["main_nav"] == "Act":
     with kpi_col1:
         st.metric(
             label="Predicted Churn Rate",
-            value=f"{churn_rate:.1f}%",
+            value=f"{churn_rate:.0f}%",
             help="Customers with predicted churn status 'Churning' divided by total customers.",
         )
     with kpi_col2:
         st.metric(
             label="Predicted Revenue Loss",
-            value=f"{predicted_revenue_loss:,.1f} USD",
+            value=f"{predicted_revenue_loss:,.0f} USD",
             help="Sum of monthly_fee for all predicted 'Churning' customers.",
         )
 
