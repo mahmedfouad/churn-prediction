@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
   schedule:
     # PRODUCTION SCHEDULE: Runs every 5 days at 00:00 UTC
-    - cron: '0 0 */5 * *'
+    # - cron: '0 0 */5 * *'
 
     # TESTING SCHEDULE (Every 5 minutes):
     # To test on a minute schedule, comment out the line above and uncomment the line below:
-    # - cron: '*/5 * * * *'
+    - cron: '*/5 * * * *'
 
 jobs:
   sync-drive-file:
