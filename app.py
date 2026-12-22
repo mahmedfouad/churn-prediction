@@ -645,6 +645,18 @@ elif st.session_state["main_nav"] == "Act":
     churn_rate = (churning_count / total_customers * 100) if total_customers > 0 else 0.0
     predicted_revenue_loss = churning_df["monthly_fee"].sum() if not churning_df.empty else 0.0
 
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricLabel"] {
+        font-size: 20px !important;
+        font-weight: bold !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
     _, kpi_col1, kpi_col2, _ = st.columns([0.5, 1.5, 1.5, 0.5])
     with kpi_col1:
         st.metric(
