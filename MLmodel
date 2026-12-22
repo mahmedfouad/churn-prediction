@@ -1,0 +1,45 @@
+artifact_path: file:///D:/DSD/Project/Churn_mlops/mlruns/models/m-f2d3ba78509b4363a5b97e477b145d1e/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.10
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.10.0
+    skops_trusted_types:
+    - numpy.dtype
+    - xgboost.core.Booster
+    - xgboost.sklearn.XGBClassifier
+is_signature_from_type_hint: false
+mlflow_version: 3.18.1
+model_id: m-f2d3ba78509b4363a5b97e477b145d1e
+model_size_bytes: 1037803
+model_uuid: m-f2d3ba78509b4363a5b97e477b145d1e
+prompts: null
+run_id: 087c4f89a6c74bcb959a8ef1448ab8cb
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "age", "required": true}, {"type": "string",
+    "name": "gender", "required": true}, {"type": "string", "name": "subscription_type",
+    "required": true}, {"type": "double", "name": "watch_hours", "required": true},
+    {"type": "double", "name": "last_login_days", "required": true}, {"type": "string",
+    "name": "region", "required": true}, {"type": "string", "name": "device", "required":
+    true}, {"type": "double", "name": "monthly_fee", "required": true}, {"type": "string",
+    "name": "payment_method", "required": true}, {"type": "double", "name": "number_of_profiles",
+    "required": true}, {"type": "double", "name": "avg_watch_time_per_day", "required":
+    true}, {"type": "string", "name": "favorite_genre", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-19 15:09:16.593894'
