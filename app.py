@@ -726,8 +726,8 @@ elif st.session_state["main_nav"] == "Act":
     _, kpi_col1, kpi_col2, _ = st.columns([0.5, 1.5, 1.5, 0.5])
     with kpi_col1:
         st.metric(
-            label="Predicted Churn Rate",
-            value=f"{churn_rate:.1f}%",
+            label="**Predicted Churn Rate**",
+            value=f"{churn_rate:.0}%",
             help="Customers with predicted churn status 'Churning' divided by total customers.",
         )
     with kpi_col2:
@@ -775,7 +775,7 @@ elif st.session_state["main_nav"] == "Act":
         st.plotly_chart(fig_imp, use_container_width=True)
 
     with chart_col2:
-        st.subheader("Top Churning Segment (Mode % per Attribute)")
+        st.subheader("Top Churning Segments")
         if churning_df.empty:
             st.success("0 customers predicted as Churning in the selected dataset!")
         else:
