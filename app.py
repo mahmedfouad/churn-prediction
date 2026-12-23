@@ -657,12 +657,27 @@ elif st.session_state["main_nav"] == "Act":
     sched_count = 0
 
     if use_batch and has_batch:
-        batch_count = len(st.session_state["batch_results"])
-        frames_to_combine.append(st.session_state["batch_results"])
+        batch_df = st.session_state["batch_results"].copy()
+        batch_df["_data_source"] = "Batch"
+        batch_count = len(batch_df)
+        frames_to_combine.append(batch_df)
     if use_sched and has_sched:
-        sched_count = len(st.session_state["scheduled_results"])
-        frames_to_combine.append(st.session_state["scheduled_results"])
+        sched_df = st.session_state["scheduled_results"].copy()
+        sched_df["_data_source"] = "Scheduled"
+        sched_count = len(sched_df)
+        frames_to_combine.append(sched_df)
+    #old table
+    #frames_to_combine = []
+    #batch_count = 0
+    #sched_count = 0
 
+    #if use_batch and has_batch:
+        #batch_count = len(st.session_state["batch_results"])
+        #frames_to_combine.append(st.session_state["batch_results"])
+    #if use_sched and has_sched:
+        #sched_count = len(st.session_state["scheduled_results"])
+        #frames_to_combine.append(st.session_state["scheduled_results"])
+#old one
     if not frames_to_combine:
         st.warning("Please tick at least one prediction source above to view analytics.")
         st.stop()
@@ -804,7 +819,86 @@ elif st.session_state["main_nav"] == "Act":
             )
             st.plotly_chart(fig_seg, use_container_width=True)
 
-    
+        # --- PRIORITIZATION SUMMARY & CUSTOMER-LEVEL EXPORT ---
+    if not churning_df.empty:
+        st.divider()
+        st.markdown(
+            "<h3 style='text-align: center; color: #FBB917; margin-bottom: 0.75rem;'>Prioritization Summary</h3>",
+            unsafe_allow_html=True,
+        )
+
+        # Rank segments from highest Share (%) = P1 down to P12
+        ranked_segments = seg_df.sort_values(by="Share (%)", ascending=False).reset_index(drop=True)
+        ranked_segments["Priority"] = [f"P{i + 1}" for i in range(len(ranked_segments))]
+
+        # Helper to bin active_df identically to compute_top_churning_segments
+        def _bin_features(df_in: pd.DataFrame) -> pd.DataFrame:
+            b = df_in[FEATURE_COLUMNS].copy()
+            b["age"] = pd.cut(
+                b["age"], bins=[17, 25, 35, 45, 55, 75], labels=["18-25", "26-35", "36-45", "46-55", "56-70"]
+            ).astype(str)
+            b["watch_hours"] = pd.cut(
+                b["watch_hours"], bins=[-1, 10, 25, 50, 120], labels=["0-10 hrs", "10-25 hrs", "25-50 hrs", "50+ hrs"]
+            ).astype(str)
+            b["last_login_days"] = pd.cut(
+                b["last_login_days"], bins=[-1, 7, 15, 30, 65], labels=["0-7 days", "8-15 days", "16-30 days", "31-60 days"]
+            ).astype(str)
+            b["avg_watch_time_per_day"] = pd.cut(
+                b["avg_watch_time_per_day"],
+                bins=[-1, 0.5, 1.5, 3.0, 6.0],
+                labels=["<0.5 hr/day", "0.5-1.5 hrs/day", "1.5-3.0 hrs/day", "3.0+ hrs/day"],
+            ).astype(str)
+            b["monthly_fee"] = b["monthly_fee"].apply(lambda x: f"${x:.2f}")
+            b["number_of_profiles"] = b["number_of_profiles"].apply(lambda x: f"{int(x)} profiles")
+            return b
+
+        binned_active = _bin_features(active_df)
+
+        # Assign highest matching priority (P1 -> P12) to each customer record
+        assigned_priorities = pd.Series("Other", index=active_df.index)
+        for _, row in ranked_segments.iloc[::-1].iterrows():
+            attr = row["Attribute"]
+            seg_val = str(row["Top Segment"])
+            prio_label = row["Priority"]
+            mask = binned_active[attr].astype(str) == seg_val
+            assigned_priorities[mask] = prio_label
+
+        prioritized_df = active_df.copy()
+        prioritized_df["Priority"] = assigned_priorities
+
+        # Build summary table across P1..P12 (plus Other if any)
+        priority_order = [f"P{i + 1}" for i in range(len(ranked_segments))]
+        if (prioritized_df["Priority"] == "Other").any():
+            priority_order.append("Other")
+
+        summary_rows = []
+        for p in priority_order:
+            sub = prioritized_df[prioritized_df["Priority"] == p]
+            total_rec = len(sub)
+            batch_rec = int((sub["_data_source"] == "Batch").sum())
+            sched_rec = int((sub["_data_source"] == "Scheduled").sum())
+            summary_rows.append({
+                "Priority": p,
+                "Total records": total_rec,
+                "Batch Prediction Records": batch_rec,
+                "Scheduled Prediction Records": sched_rec,
+            })
+
+        summary_table_df = pd.DataFrame(summary_rows)
+        st.dataframe(summary_table_df, use_container_width=True, hide_index=True)
+
+        # Customer-level Excel export (clean internal helper columns before export)
+        export_prioritized_df = prioritized_df.drop(columns=["_confidence_num", "_data_source"], errors="ignore")
+        prio_excel_bytes = convert_df_to_excel(export_prioritized_df)
+
+        st.download_button(
+            label="📥 download customer level prioritization file",
+            data=prio_excel_bytes,
+            file_name="customer_level_prioritization.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            type="primary",
+        )
+
     
     
     
