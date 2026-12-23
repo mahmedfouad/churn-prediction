@@ -727,7 +727,7 @@ elif st.session_state["main_nav"] == "Act":
     with kpi_col1:
         st.metric(
             label="**Predicted Churn Rate**",
-            value=f"{churn_rate:.0}%",
+            value=f"{churn_rate:.0f}%",
             help="Customers with predicted churn status 'Churning' divided by total customers.",
         )
     with kpi_col2:
