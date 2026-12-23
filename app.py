@@ -183,20 +183,6 @@ def apply_custom_theme():
     )
 
 
-#def render_top_right_logo():
-#    """Renders the brand logo cleanly in the top-right corner of the main viewing area."""
- #   logo_b64 = get_logo_base64()
-  #  if logo_b64:
-   #     st.markdown(
-    #        f"""
-     #       <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.5rem;">
-      #          <img src="data:image/png;base64,{logo_b64}" style="max-height: 58px; object-fit: contain;" alt="Brand Logo">
-       #     </div>
-        #    """,
-         #   unsafe_allow_html=True,
-        #)
-
-
 def render_centered_login_logo():
     """Renders the brand logo centered above the login box."""
     logo_b64 = get_logo_base64()
@@ -790,7 +776,11 @@ elif st.session_state["main_nav"] == "Act":
         st.plotly_chart(fig_imp, use_container_width=True)
 
     with chart_col2:
-        st.subheader("Top Churning Segments")
+        #st.subheader("Top Churning Segments")
+        st.markdown(
+        "<h3 style='text-align: left; margin-left: 0px;'>Top Churning Segments</h3>",
+        unsafe_allow_html=True,
+    )
         if churning_df.empty:
             st.success("0 customers predicted as Churning in the selected dataset!")
         else:
