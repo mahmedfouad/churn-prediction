@@ -382,13 +382,13 @@ if "scheduled_results" not in st.session_state:
 
 model = load_churn_model()
 
+
 # --- LEFT SIDEBAR MENU ---
-#with st.sidebar:
-    #st.title("Navigation Menu")
-# place logo in right side
+import base64
 with st.sidebar:
-    logo_b64 = _get_logo_base64()
-    if logo_b64:
+    if os.path.exists("logo.png"):
+        with open("logo.png", "rb") as img_file:
+            logo_b64 = base64.b64encode(img_file.read()).decode("utf-8")
         st.markdown(
             f"""
             <div style="text-align: center; padding-bottom: 0.5rem;">
@@ -406,7 +406,9 @@ with st.sidebar:
 
     st.divider()
     st.title("Navigation Menu")
-# end of changes of logo
+
+#with st.sidebar:
+    #st.title("Navigation Menu")
     if st.button(
         "🔮 Predict",
         use_container_width=True,
