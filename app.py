@@ -260,7 +260,7 @@ def check_login() -> bool:
     with center_col:
         render_centered_login_logo()
         st.markdown(
-            "<h2 style='text-align: center; color: #FBB917;'>Welcome to Customer Churn Prediction Model</h2>",
+            "<h2 style='text-align: center; color: #FBB917;'>Welcome to Churn Prediction Service</h2>",
             unsafe_allow_html=True,
         )
         with st.form("login_form"):
