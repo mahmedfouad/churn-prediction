@@ -449,7 +449,6 @@ with st.sidebar:
 # ==============================================================================
 # VIEWING AREA (Top-Right Logo on All Authenticated Pages)
 # ==============================================================================
-render_top_right_logo()
 
 if st.session_state["main_nav"] == "Predict":
     mode = st.session_state["predict_sub"]
