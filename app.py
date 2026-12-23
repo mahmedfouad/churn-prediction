@@ -183,18 +183,18 @@ def apply_custom_theme():
     )
 
 
-def render_top_right_logo():
-    """Renders the brand logo cleanly in the top-right corner of the main viewing area."""
-    logo_b64 = get_logo_base64()
-    if logo_b64:
-        st.markdown(
-            f"""
-            <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.5rem;">
-                <img src="data:image/png;base64,{logo_b64}" style="max-height: 58px; object-fit: contain;" alt="Brand Logo">
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+#def render_top_right_logo():
+#    """Renders the brand logo cleanly in the top-right corner of the main viewing area."""
+ #   logo_b64 = get_logo_base64()
+  #  if logo_b64:
+   #     st.markdown(
+    #        f"""
+     #       <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.5rem;">
+      #          <img src="data:image/png;base64,{logo_b64}" style="max-height: 58px; object-fit: contain;" alt="Brand Logo">
+       #     </div>
+        #    """,
+         #   unsafe_allow_html=True,
+        #)
 
 
 def render_centered_login_logo():
@@ -383,9 +383,30 @@ if "scheduled_results" not in st.session_state:
 model = load_churn_model()
 
 # --- LEFT SIDEBAR MENU ---
+#with st.sidebar:
+    #st.title("Navigation Menu")
+# place logo in right side
 with st.sidebar:
-    st.title("Navigation Menu")
+    logo_b64 = _get_logo_base64()
+    if logo_b64:
+        st.markdown(
+            f"""
+            <div style="text-align: center; padding-bottom: 0.5rem;">
+                <img src="data:image/png;base64,{logo_b64}" style="max-height: 60px; width: auto; margin-bottom: 0.35rem;" alt="Insightslab Logo"/>
+                <div style="color: #9E9E9E; font-size: 0.9rem; font-weight: 500;">Churn Prediction Service</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            "<div style='text-align: center; color: #9E9E9E; font-size: 0.9rem; padding-bottom: 0.5rem;'>Churn Prediction Service</div>",
+            unsafe_allow_html=True,
+        )
 
+    st.divider()
+    st.title("Navigation Menu")
+# end of changes of logo
     if st.button(
         "🔮 Predict",
         use_container_width=True,
@@ -605,8 +626,14 @@ if st.session_state["main_nav"] == "Predict":
 # ==============================================================================
 # ACT DASHBOARD VIEWING AREA
 # ==============================================================================
+
+# ==============================================================================
+# REPLACEMENT BLOCK FOR: elif st.session_state["main_nav"] == "Act":
+# Replace everything from `elif st.session_state["main_nav"] == "Act":` to the end
+# of `app.py` with the block below.
+# ==============================================================================
 elif st.session_state["main_nav"] == "Act":
-    st.header("⚡ Act — Measure impact on the business and explore proactive ways to reduce the damage")
+    st.header("⚡ ACT | Measure impact on the business and explore proactive ways to reduce the damage")
 
     has_batch = st.session_state["batch_results"] is not None
     has_sched = st.session_state["scheduled_results"] is not None
@@ -625,21 +652,71 @@ elif st.session_state["main_nav"] == "Act":
         use_sched = st.checkbox("Act on Scheduled Prediction", value=has_sched, disabled=not has_sched)
 
     frames_to_combine = []
+    batch_count = 0
+    sched_count = 0
+
     if use_batch and has_batch:
+        batch_count = len(st.session_state["batch_results"])
         frames_to_combine.append(st.session_state["batch_results"])
     if use_sched and has_sched:
+        sched_count = len(st.session_state["scheduled_results"])
         frames_to_combine.append(st.session_state["scheduled_results"])
 
     if not frames_to_combine:
         st.warning("Please tick at least one prediction source above to view analytics.")
         st.stop()
 
+    total_processed = batch_count + sched_count
+
+    # --- (1) PROCESSED RECORDS CARD (Centered, Horizontal Metrics) ---
+    _, proc_center, _ = st.columns([0.5, 3, 0.5])
+    with proc_center:
+        st.markdown(
+            f"""
+            <div style="
+                background-color: #0F0F0F;
+                border: 1px solid #FF7A00;
+                border-top: 4px solid #FBB917;
+                border-radius: 10px;
+                padding: 1rem 1.5rem;
+                margin-top: 0.75rem;
+                margin-bottom: 0.5rem;
+            ">
+                <div style="text-align: center; color: #FBB917; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">
+                    Processed Records
+                </div>
+                <div style="display: flex; justify-content: space-around; align-items: center; text-align: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <div style="color: #FFFFFF; font-size: 0.9rem; opacity: 0.85;">Total</div>
+                        <div style="color: #FBB917; font-size: 1.65rem; font-weight: 800;">{total_processed:,}</div>
+                    </div>
+                    <div style="border-left: 1px solid #2B2B2B; height: 2.5rem;"></div>
+                    <div>
+                        <div style="color: #FFFFFF; font-size: 0.9rem; opacity: 0.85;">Batch Prediction</div>
+                        <div style="color: #FFFFFF; font-size: 1.65rem; font-weight: 700;">{batch_count:,}</div>
+                    </div>
+                    <div style="border-left: 1px solid #2B2B2B; height: 2.5rem;"></div>
+                    <div>
+                        <div style="color: #FFFFFF; font-size: 0.9rem; opacity: 0.85;">Scheduled Prediction</div>
+                        <div style="color: #FFFFFF; font-size: 1.65rem; font-weight: 700;">{sched_count:,}</div>
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
     active_df = pd.concat(frames_to_combine, ignore_index=True)
     churning_df = active_df[active_df["predicted churn status"] == "Churning"]
 
     st.divider()
 
-    # --- TOP MIDDLE KPI CARDS ---
+    # --- (2) ESTIMATED CHURN IMPACT SECTION ---
+    st.markdown(
+        "<h3 style='text-align: center; color: #FBB917; margin-bottom: 0.75rem;'>Estimated Churn Impact</h3>",
+        unsafe_allow_html=True,
+    )
+
     total_customers = len(active_df)
     churning_count = len(churning_df)
     churn_rate = (churning_count / total_customers * 100) if total_customers > 0 else 0.0
@@ -648,20 +725,25 @@ elif st.session_state["main_nav"] == "Act":
     _, kpi_col1, kpi_col2, _ = st.columns([0.5, 1.5, 1.5, 0.5])
     with kpi_col1:
         st.metric(
-            label="**Predicted Churn Rate**",
-            value=f"{churn_rate:.0f}%",
+            label="Predicted Churn Rate",
+            value=f"{churn_rate:.1f}%",
             help="Customers with predicted churn status 'Churning' divided by total customers.",
         )
     with kpi_col2:
         st.metric(
-            label="**Monthly Predicted Revenue Loss**",
-            value=f"{predicted_revenue_loss:,.0f} USD",
+            label="Predicted Revenue Loss",
+            value=f"{predicted_revenue_loss:,.2f} USD",
             help="Sum of monthly_fee for all predicted 'Churning' customers.",
         )
 
     st.divider()
 
-    # --- CHARTS ROW ---
+    # --- (3) EXPLORE AND PRIORITIZE CORRECTIVE ACTIONS SECTION ---
+    st.markdown(
+        "<h3 style='text-align: center; color: #FBB917; margin-bottom: 0.75rem;'>Explore and Prioritize Corrective Actions</h3>",
+        unsafe_allow_html=True,
+    )
+
     chart_col1, chart_col2 = st.columns(2)
 
     with chart_col1:
@@ -692,7 +774,7 @@ elif st.session_state["main_nav"] == "Act":
         st.plotly_chart(fig_imp, use_container_width=True)
 
     with chart_col2:
-        st.subheader("Highest Churning Segments")
+        st.subheader("Top Churning Segment (Mode % per Attribute)")
         if churning_df.empty:
             st.success("0 customers predicted as Churning in the selected dataset!")
         else:
@@ -720,3 +802,22 @@ elif st.session_state["main_nav"] == "Act":
                 margin=dict(l=10, r=60, t=20, b=20),
             )
             st.plotly_chart(fig_seg, use_container_width=True)
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
