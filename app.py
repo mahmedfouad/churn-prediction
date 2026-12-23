@@ -732,7 +732,7 @@ elif st.session_state["main_nav"] == "Act":
         )
     with kpi_col2:
         st.metric(
-            label="Predicted Revenue Loss",
+            label="**Predicted Revenue Loss**",
             value=f"{predicted_revenue_loss:,.2f} USD",
             help="Sum of monthly_fee for all predicted 'Churning' customers.",
         )
