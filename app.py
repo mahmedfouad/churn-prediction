@@ -776,11 +776,7 @@ elif st.session_state["main_nav"] == "Act":
         st.plotly_chart(fig_imp, use_container_width=True)
 
     with chart_col2:
-        #st.subheader("Top Churning Segments")
-        st.markdown(
-        "<h3 style='text-align: left; margin-left: 0px;'>Top Churning Segments</h3>",
-        unsafe_allow_html=True,
-    )
+        st.subheader("Top Churning Segments")
         if churning_df.empty:
             st.success("0 customers predicted as Churning in the selected dataset!")
         else:
